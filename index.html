@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sistema financiero · Productos TÍA</title>
 <link rel="icon" href="tia.png">
-<meta name="claude:search" content="Aplicación financiera para un proveedor de productos frescos que vende a una cadena de supermercados: facturas y notas de crédito, ganancia de cada pedido, precio a ofertar según el gramaje, simulador y proyecciones. Menú lateral negro con el logo, panel ejecutivo con gráficos y un campo verde menta con la utilidad.">
+<meta name="claude:search" content="Aplicación financiera para un proveedor de productos frescos que vende a una cadena de supermercados: facturas y notas de crédito, ganancia de cada pedido, precio a ofertar según el gramaje, simulador y proyecciones. Inicio con tres botones grandes (Compras, Cotizador y Administrativo con clave), menú lateral negro con el logo y campos verde menta.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -19,33 +19,53 @@ h1,h2,h3{letter-spacing:-.01em}
 .app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
 .nav{position:sticky;top:0;height:100vh;overflow:auto;background:#0b0b0b;color:#f2f2f2;display:flex;flex-direction:column;gap:2px;padding:20px 12px 14px;border-right:1px solid #1f1f1f}
 .brand{padding:4px 10px 22px}.brand img{display:block;width:112px;height:auto;border-radius:8px}.brand small{display:block;font:500 12.5px/1.4 var(--f2);color:#9a9a9a;margin-top:8px}
-#menu a{display:flex;gap:11px;align-items:center;min-height:44px;padding:9px 12px;border-radius:9px;color:#c9c9c9;text-decoration:none;font-weight:500;font-size:15px}
-#menu a svg{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#menu a:hover{background:#171717;color:#fff}#menu a.on{background:#1d1d1d;color:#fff;box-shadow:inset 3px 0 0 var(--mint)}
+#menu{display:flex;flex-direction:column;gap:8px}
+#menu svg,.tabbar svg,.home svg,.lock svg,.cuadre-b svg,.cp-h svg{flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#menu .grp{border-radius:16px;border:1px solid transparent}#menu .grp.on{background:#131313;border-color:#232323}
+#menu .gbtn{display:flex;gap:12px;align-items:center;min-height:62px;padding:10px;border-radius:15px;color:#d8d8d8;text-decoration:none}
+#menu .gbtn:hover{background:#181818}#menu .grp.on .gbtn:hover{background:transparent}
+#menu .gbtn i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#1c1c1c;color:#ededed;flex:none}#menu .gbtn i svg{width:21px;height:21px}
+#menu .grp.on .gbtn i{background:var(--mint);color:#0b0b0b}
+#menu .gbtn b{display:block;font:700 16px/1.2 var(--f1);color:#fff}#menu .gbtn small{display:block;font-size:12.5px;line-height:1.3;color:#9a9a9a;margin-top:2px}
+#menu .subm{display:flex;flex-direction:column;gap:2px;padding:0 8px 10px}
+#menu .subm a,#menu .lnk{display:flex;gap:10px;align-items:center;justify-content:flex-start;width:100%;min-height:40px;padding:8px 10px 8px 12px;border:0;border-radius:10px;background:none;color:#bdbdbd;text-decoration:none;font:500 14.5px/1.3 var(--f2);cursor:pointer;text-align:left;white-space:normal}
+#menu .subm svg{width:17px;height:17px}
+#menu .subm a:hover,#menu .lnk:hover{background:#1e1e1e;color:#fff}#menu .subm a.on{background:#242424;color:#fff;box-shadow:inset 3px 0 0 var(--mint)}
+#menu .subm-acc{border-top:1px solid #262626;margin-top:6px;padding-top:6px}#menu .lnk{color:#9a9a9a;font-size:13.5px;min-height:38px}
+.brand a{display:inline-block;border-radius:10px;text-decoration:none}
 main{min-width:0;display:flex;flex-direction:column}
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="nav" id="nav" aria-label="Menú principal">
-  <div class="brand"><img src="tia.png" alt="TÍA" width="205" height="150"><small>Finanzas</small></div>
+  <div class="brand"><a href="#inicio" aria-label="Inicio"><img src="tia.png" alt="TÍA" width="205" height="150"></a><small>Finanzas</small></div>
   <nav id="menu"></nav>
 </aside>
-<div class="scrim" id="scrim"></div>
 <main>
 <style>
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:12px 28px;min-height:68px;background:color-mix(in srgb,var(--bg) 93%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top h1{margin:0;font:700 22px/1.15 var(--f1)}.top p{margin:2px 0 0;color:var(--ink2);font-size:13.5px}.top .ttl{flex:1 1 auto}
 .estado{font-size:13px;color:var(--ink2);white-space:nowrap;display:flex;align-items:center;gap:7px}.estado::before{content:'';width:9px;height:9px;border-radius:50%;background:#0aac23}.estado.pend::before{background:#f2a600}.estado.err::before{background:#dc3c3d}.estado.local::before{background:#9a9a9a}
-.menu{display:none;min-width:44px}.scrim{display:none}
+#vg{display:block;font:700 11.5px/1.2 var(--f2);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-bottom:3px}#vg:empty{display:none}
+.logo-m,.tabbar,#subnav{display:none}
 .aviso{margin:14px 28px 0;padding:12px 16px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:14.5px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .view{padding:24px 28px 80px;width:100%;max-width:1320px}.view.dim{opacity:.55;transition:opacity .2s}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.nav{position:fixed;left:0;top:0;bottom:0;width:276px;z-index:40;transform:translateX(-105%);transition:transform .2s}.nav.open{transform:none}.scrim.on{display:block;position:fixed;inset:0;background:#0009;z-index:35}.menu{display:inline-flex}.top{padding:10px 14px;gap:10px;flex-wrap:wrap}.top p{display:none}.view{padding:18px 14px 72px}.aviso{margin:12px 14px 0}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.nav{display:none}.top{padding:10px 14px;gap:10px 12px;flex-wrap:wrap;min-height:60px}.top h1{font-size:20px}.view{padding:18px 14px 124px}.aviso{margin:12px 14px 0}
+.logo-m{display:block;flex:none;border-radius:8px}.logo-m img{display:block;width:50px;height:auto;border-radius:7px}
+#subnav{display:flex;flex-basis:100%;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px 2px}#subnav::-webkit-scrollbar{display:none}
+#subnav a,#subnav .lnk{flex:none;display:inline-flex;align-items:center;min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font:600 14px/1.2 var(--f2);text-decoration:none;white-space:nowrap}
+#subnav a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}#subnav .lnk{border-style:dashed}
+.tabbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#0b0b0b;border-top:1px solid #1f1f1f}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;border-radius:15px;color:#c4c4c4;text-decoration:none;font:600 12.5px/1.2 var(--f2)}.tabbar a svg{width:23px;height:23px;stroke-width:1.8}
+.tabbar a.on{background:var(--mint);color:#0b0b0b}
+.toast{bottom:calc(88px + env(safe-area-inset-bottom))!important}}
 </style>
 <claude-header class="top">
-  <button class="menu icon" id="menuBtn" aria-label="Abrir menú">☰</button>
-  <div class="ttl"><h1 id="vt">Panel ejecutivo</h1><p id="vs"></p></div>
+  <a class="logo-m" href="#inicio" aria-label="Inicio"><img src="tia.png" alt="TÍA" width="205" height="150"></a>
+  <div class="ttl"><small id="vg"></small><h1 id="vt">Inicio</h1></div>
   <span class="estado local" id="estado">Conectando…</span>
+  <nav id="subnav" aria-label="Secciones" hidden></nav>
 </claude-header>
 <div class="aviso" id="aviso" hidden></div>
 <style>
@@ -99,6 +119,31 @@ ul.eq{list-style:none;padding:0;margin:0 0 6px;display:flex;flex-direction:colum
 <style>
 .simbar{display:flex;flex-direction:column;gap:6px}#sm-desc:empty{display:none}
 #cp-per{flex:0 0 auto;width:auto;min-height:38px;font-size:14px;padding:6px 8px}.cp-tot{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:16px 0 0;padding:14px 16px;border-radius:12px;background:var(--field);color:var(--fink)}.cp-tot span{font-size:14px}.cp-tot b{font:700 30px/1.1 var(--f1)}.cp-tot small{font-size:13.5px}.presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cp-pago{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:16px 0 0;padding:12px 16px;border-radius:12px;background:var(--field);color:var(--fink)}.cp-pago span{font-size:15px;font-weight:600}.cp-pago input{width:220px;max-width:100%;font:700 22px/1.2 var(--f1)}
+.home{max-width:1120px}.home-t{font:700 clamp(26px,3.2vw,36px)/1.15 var(--f1);margin:6px 0 22px;letter-spacing:-.02em}
+.home-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.home-b{display:flex;flex-direction:column;gap:14px;min-height:268px;padding:26px;border-radius:24px;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--ink);transition:transform .16s ease,box-shadow .16s ease}
+.home-b:hover{transform:translateY(-3px);box-shadow:0 16px 38px #00000024}
+.home-i{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;background:var(--soft);flex:none}.home-i svg{width:29px;height:29px}
+.home-x{margin-top:auto;display:flex;flex-direction:column;gap:6px}.home-x b{font:700 30px/1.08 var(--f1);letter-spacing:-.02em}.home-d{font-size:15px;color:var(--ink2)}
+.home-f{display:flex;align-items:center;gap:10px}.home-a{margin-left:auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);flex:none}.home-a svg{width:21px;height:21px;stroke-width:2}
+.home-k{display:inline-flex;gap:6px;align-items:center;font-style:normal;font-size:13px;font-weight:700;padding:6px 11px;border-radius:999px;background:#ffffff1a;color:#e6e6e6}.home-k svg{width:15px;height:15px;stroke-width:2}
+.hb-compras{background:var(--mint);border-color:var(--mint);color:#0b0b0b}.hb-compras .home-i{background:#0b0b0b;color:var(--mint)}.hb-compras .home-d{color:#1f3d2b}.hb-compras .home-a{background:#0b0b0b;color:var(--mint)}
+.hb-admin{background:light-dark(#0b0b0b,#161616);border-color:light-dark(#0b0b0b,#2f2f2f);color:#fff}.hb-admin .home-i{background:#232323;color:var(--mint)}.hb-admin .home-d{color:#a8a8a8}.hb-admin .home-a{background:var(--mint);color:#0b0b0b}
+@media(max-width:900px){.home-t{margin:2px 0 14px}.home-g{grid-template-columns:minmax(0,1fr);gap:12px}.home-b{min-height:0;flex-direction:row;align-items:center;gap:14px;padding:18px;border-radius:20px}.home-i{width:52px;height:52px;border-radius:15px}.home-x{margin:0;flex:1 1 auto;gap:3px}.home-x b{font-size:23px}.home-d{font-size:14px}.home-k{display:none}.home-f{flex:none}}
+.lock{max-width:440px;margin:5vh auto 0;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:36px 28px 28px}
+.lock-i{width:72px;height:72px;margin:0 auto 16px;border-radius:22px;display:grid;place-items:center;background:#0b0b0b;color:var(--mint)}.lock-i svg{width:34px;height:34px}
+.lock h2{margin:0 0 6px;font:700 27px/1.2 var(--f1)}.lock p.lock-p{margin:0 0 20px;color:var(--ink2)}
+.lock-f{display:flex;flex-direction:column;gap:10px}.lock-f input{text-align:center;font-size:19px;letter-spacing:.14em;min-height:54px}.lock-f button{min-height:54px;font-size:16px}
+.cp-card{max-width:1040px}.cp-h{display:flex;align-items:center;gap:12px;margin-bottom:16px}.cp-h i{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:var(--mint);color:#0b0b0b;flex:none}.cp-h svg{width:23px;height:23px}.cp-h h3{margin:0;font:700 20px/1.2 var(--f1)}
+#cp-ok{min-height:52px;padding:12px 30px;font-size:16px}@media(max-width:600px){#cp-ok{width:100%}}
+.rg-bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 0 14px}.rg-bar label{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--ink2)}.rg-bar select{width:auto;min-width:190px}
+.cuadre-b{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;padding:18px 20px;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+.cuadre-b i{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--soft);color:var(--ink2)}.cuadre-b i svg{width:25px;height:25px;stroke-width:2}
+.cuadre-b div{flex:1 1 220px}.cuadre-b b{display:block;font:700 20px/1.25 var(--f1)}.cuadre-b span{font-size:14.5px;color:var(--ink2)}
+.cuadre-b.mal{border-color:var(--bad);background:light-dark(#fff0ee,#2a1412)}.cuadre-b.mal i{background:var(--bad);color:#fff}.cuadre-b.mal b{color:var(--bad)}
+.cuadre-b.ok i{background:light-dark(#e2f6e5,#14321b);color:var(--good)}.cuadre-b.ok b{color:var(--good)}
+.kpi.mal{border-color:var(--bad);background:light-dark(#fff0ee,#2a1412)}.kpi.mal b{color:var(--bad)}tr.nocuadra td{background:light-dark(#fff0ee,#2a1412)}#ce-d{margin-left:auto}
 .simgrid{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:980px){.simgrid{grid-template-columns:minmax(0,1fr)}}
 .levs fieldset{border:0;border-top:1px solid var(--line);padding:12px 0 4px;margin:10px 0 0;display:flex;flex-direction:column;gap:12px}.levs legend{font:700 14px var(--f1);padding:0 6px 0 0}
 .lev-h{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600}.lev-h output{font:700 16px var(--f1)}
@@ -111,6 +156,7 @@ ul.eq{list-style:none;padding:0;margin:0 0 6px;display:flex;flex-direction:colum
 </style>
 <div id="view" class="view dim" aria-live="polite"><p class="muted">Cargando el sistema financiero…</p></div>
 </main>
+<nav class="tabbar" id="tabbar" aria-label="Botones principales"></nav>
 </div>
 <div class="modal" id="modal" hidden><div class="dlg" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>

@@ -313,33 +313,105 @@ const ICON = {
   modelo: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M9 9.5V20M15 9.5V20"/>',
   simulador: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
   proyecciones: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
-  cotizador: '<path d="M3 12.5V4h8.5L21 13.5 13.5 21 3 12.5Z"/><circle cx="7.5" cy="8.5" r="1.6"/>'
+  cotizador: '<path d="M3 12.5V4h8.5L21 13.5 13.5 21 3 12.5Z"/><circle cx="7.5" cy="8.5" r="1.6"/>',
+  inicio: '<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
+  productos: '<path d="M6 18.5C6 11 10.5 5.5 19 5c.2 8.6-5 13.5-13 13.5Z"/><path d="M6 18.5 13 11.5"/>',
+  costos: '<rect x="5" y="3" width="14" height="18" rx="2.2"/><path d="M8.5 7.5h7"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/>',
+  registradas: '<rect x="5" y="4" width="14" height="17" rx="2.2"/><path d="M9.5 4V2.8h5V4"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/>',
+  facturas: '<path d="M6 3h12v18l-2.4-1.6L13.2 21l-2.4-1.6L8.4 21 6 19.4V3Z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/>',
+  detalle: '<path d="M5 6.5h14M5 11.5h14M5 16.5h7"/><path d="M15.5 16.5h4"/>',
+  candado: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/>',
+  abierto: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.7-1.5"/><path d="M12 14.5v2.5"/>',
+  llave: '<circle cx="8" cy="15" r="4"/><path d="M11 12 20 3M16.5 6.5l2.5 2.5M14 9l2 2"/>',
+  salir: '<path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 16.5 5.5 12 10 7.5M5.5 12H15"/>',
+  flecha: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  alerta: '<path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4.5M12 17.2v.01"/>',
+  ok: '<circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.7 2.7L16.2 9.5"/>'
 };
-const MENU = [['panel', 'Panel ejecutivo'], ['pedido', 'Pedido: ¿gano o pierdo?'], ['cotizador', 'Cotizador: precio a ofertar'], ['datos', 'Ingreso de datos'], ['compras', 'Compras'], ['modelo', 'Modelo financiero'], ['simulador', 'Simulador'], ['proyecciones', 'Proyecciones y cobros']];
-function armarMenu() {
-  $('#menu').innerHTML = MENU.map(([k, t]) => `<a href="#${k}" data-v="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${esc(t)}</span></a>`).join('');
-  $('#menuBtn').onclick = () => { $('#nav').classList.add('open'); $('#scrim').classList.add('on'); };
-  $('#scrim').onclick = cerrarMenu;
+const svgI = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
+// Tres botones: Compras y Cotizador abiertos; Administrativo con clave.
+const GRUPOS = [
+  { id: 'compras', t: 'Compras', d: 'Registra lo que se compra', icon: 'compras', items: [['compras', 'Registrar compra', 'compras']] },
+  { id: 'cotizador', t: 'Cotizador', d: 'Productos, costos y precio a ofertar', icon: 'cotizador', items: [['cotizador', 'Precio a ofertar', 'cotizador'], ['datos-productos', 'Productos', 'productos'], ['datos-costos', 'Costos y parámetros', 'costos']] },
+  { id: 'admin', t: 'Administrativo', d: 'Ganancias, facturas y compras', icon: 'candado', clave: true, items: [['panel', 'Panel ejecutivo', 'panel'], ['pedido', 'Pedido: ¿gano o pierdo?', 'pedido'], ['registradas', 'Compras registradas', 'registradas'], ['datos-facturas', 'Facturas', 'facturas'], ['datos-detalle', 'Detalle y notas de crédito', 'detalle'], ['modelo', 'Modelo financiero', 'modelo'], ['simulador', 'Simulador', 'simulador'], ['proyecciones', 'Proyecciones y cobros', 'proyecciones']] }
+];
+const SUBS_DATOS = ['productos', 'costos', 'facturas', 'detalle'];
+const claveRuta = (v, sub) => (v === 'datos' ? 'datos-' + (SUBS_DATOS.includes(sub) ? sub : 'productos') : v);
+const grupoDe = k => GRUPOS.find(g => g.items.some(i => i[0] === k)) || null;
+const itemDe = k => { for (const g of GRUPOS) { const i = g.items.find(x => x[0] === k); if (i) return i; } return null; };
+
+// Clave de Administrativo: solo se guarda su huella, nunca la clave. Se cambia desde Administrativo.
+const CLAVE_INICIAL = { sal: 's810mgenjy90e', hash: '45ed97bbb4685197ac2079b73a702da516b50a41df8a32d7547de6b967cb2b3a' };
+const claveAdmin = () => { const s = (App.base && App.base.seguridad) || {}; return s.admin || s.compras || CLAVE_INICIAL; };
+function adminAbierto() { try { return sessionStorage.getItem('fintia:admin-ok') === '1'; } catch (e) { return !!App.adminOk; } }
+function abrirAdmin(si) { App.adminOk = !!si; try { if (si) sessionStorage.setItem('fintia:admin-ok', '1'); else sessionStorage.removeItem('fintia:admin-ok'); } catch (e) { /* sin sesión */ } }
+async function huella(clave, sal) {
+  const txt = sal + '|' + clave;
+  if (window.crypto && crypto.subtle) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  let h = 2166136261; for (let i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return 'f' + (h >>> 0).toString(16);
 }
-function cerrarMenu() { $('#nav').classList.remove('open'); $('#scrim').classList.remove('on'); }
+async function claveCorrecta(txt) { const c = claveAdmin(); return (await huella(txt, c.sal)) === c.hash; }
+async function cambiarClave() {
+  if (!puedeEditar()) return;
+  const r = await modal({ titulo: 'Cambiar clave', html: `<div class="form2"><label class="f">Clave actual<input type="password" id="cc-0" autocomplete="current-password"></label><label class="f">Clave nueva<input type="password" id="cc-1" autocomplete="new-password"></label><label class="f">Repite la clave nueva<input type="password" id="cc-2" autocomplete="new-password"></label></div><p class="msg" id="cc-m" role="alert"></p>`,
+    botones: [{ txt: 'Cancelar', valor: null }, { txt: 'Cambiar', clase: 'pri', fn: d => { const v = $('#cc-0', d).value, a = $('#cc-1', d).value, b = $('#cc-2', d).value; if (a.length < 4) { $('#cc-m', d).textContent = 'Usa al menos 4 caracteres.'; return MANTENER; } if (a !== b) { $('#cc-m', d).textContent = 'Las dos claves nuevas no son iguales.'; return MANTENER; } return { v, a }; } }] });
+  if (!r) return;
+  if (!await claveCorrecta(r.v)) { toast('La clave actual no es correcta.'); return; }
+  const sal = nuevoId('s'), hash = await huella(r.a, sal), cfg = clon(configActual());
+  cfg.seguridad = { ...(cfg.seguridad || {}), admin: { sal, hash } };
+  guardarConfig(cfg, 0); toast('Clave cambiada.');
+}
+function cerrarAdmin() { abrirAdmin(false); const antes = location.hash; location.hash = '#inicio'; if (antes === '#inicio') ir(); toast('Administrativo cerrado.'); }
+function armarMenu() {
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-acc]'); if (!b) return;
+    if (b.dataset.acc === 'cerrar') cerrarAdmin(); else if (b.dataset.acc === 'clave') cambiarClave();
+  });
+}
+// Menú lateral (computadora), barra de abajo y subsecciones (celular)
+function pintarMenu(k) {
+  const ga = grupoDe(k), ab = adminAbierto(), bloq = g => !!g.clave && !ab;
+  const icoG = g => svgI(g.clave ? (ab ? 'abierto' : 'candado') : g.icon);
+  const accAdmin = `<div class="subm-acc"><button type="button" class="lnk" data-acc="clave">${svgI('llave')}<span>Cambiar clave</span></button><button type="button" class="lnk" data-acc="cerrar">${svgI('salir')}<span>Cerrar Administrativo</span></button></div>`;
+  $('#menu').innerHTML = GRUPOS.map(g => {
+    const on = !!ga && ga.id === g.id, abre = on && !bloq(g) && g.items.length > 1;
+    const subs = abre ? `<div class="subm">${g.items.map(([r, t, i]) => `<a href="#${r}" class="${r === k ? 'on' : ''}"${r === k ? ' aria-current="page"' : ''}>${svgI(i)}<span>${esc(t)}</span></a>`).join('')}${g.clave ? accAdmin : ''}</div>` : '';
+    return `<div class="grp${on ? ' on' : ''}"><a class="gbtn" href="#${g.items[0][0]}"${on && g.items.length === 1 ? ' aria-current="page"' : ''}><i>${icoG(g)}</i><span><b>${esc(g.t)}</b><small>${esc(bloq(g) ? 'Con clave' : g.d)}</small></span></a>${subs}</div>`;
+  }).join('');
+  $('#tabbar').innerHTML = GRUPOS.map(g => { const on = !!ga && ga.id === g.id; return `<a href="#${g.items[0][0]}" class="${on ? 'on' : ''}"${on ? ' aria-current="true"' : ''}>${icoG(g)}<span>${esc(g.t)}</span></a>`; }).join('');
+  const sn = $('#subnav'), subs = ga && ga.items.length > 1 && !bloq(ga) ? ga.items : null;
+  sn.hidden = !subs;
+  sn.innerHTML = !subs ? '' : subs.map(([r, t]) => `<a href="#${r}" class="${r === k ? 'on' : ''}"${r === k ? ' aria-current="page"' : ''}>${esc(t)}</a>`).join('') +
+    (ga.clave ? '<button type="button" class="lnk" data-acc="clave">Cambiar clave</button><button type="button" class="lnk" data-acc="cerrar">Cerrar</button>' : '');
+  // Si la subsección elegida no se ve completa, se desliza lo justo para mostrarla
+  const act = sn.querySelector('a.on');
+  if (act) { const a = act.getBoundingClientRect(), b = sn.getBoundingClientRect(); if (a.right > b.right - 14) sn.scrollLeft += a.right - b.right + 14; }
+}
 function ir() {
-  const h = (location.hash || '#panel').slice(1);
+  const h = (location.hash || '#inicio').slice(1);
   const i = h.indexOf('-'); let v = i < 0 ? h : h.slice(0, i), sub = i < 0 ? undefined : h.slice(i + 1);
-  if (!Vistas[v]) { v = 'panel'; sub = undefined; }
+  if (!Vistas[v] || v === 'clave') { v = 'inicio'; sub = undefined; }
+  const k = v === 'inicio' ? 'inicio' : claveRuta(v, sub), g = grupoDe(k);
+  if (g && g.clave && !adminAbierto()) { montar('clave', k); return; }
+  if (v === 'datos') sub = k.slice(6);
   montar(v, sub);
 }
 function montar(v, sub) {
   limpiarGraficos();
   App.vista = v; App.sub = sub;
   const def = Vistas[v];
-  $('#vt').textContent = def.titulo; $('#vs').textContent = def.sub || '';
-  $$('#menu a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  const k = v === 'clave' ? sub : v === 'inicio' ? 'inicio' : claveRuta(v, sub), it = itemDe(k), g = grupoDe(k);
+  $('#vt').textContent = v === 'clave' ? 'Administrativo' : it ? it[1] : def.titulo;
+  $('#vg').textContent = g && v !== 'clave' ? g.t : '';
+  pintarMenu(k);
+  document.body.dataset.grupo = g ? g.id : v;
   // Contenedor nuevo en cada vista: así no se acumulan los eventos de vistas anteriores
   const viejo = $('#view'), el = viejo.cloneNode(false); viejo.replaceWith(el);
   if (!App.res) recalcular();
   try { def.montar(el, sub); if (def.actualizar) def.actualizar(); }
   catch (e) { console.error(e); el.innerHTML = `<div class="card"><h3>No se pudo mostrar esta sección</h3><p class="nota">${esc(e.message)}</p></div>`; }
-  cerrarMenu(); window.scrollTo(0, 0);
+  window.scrollTo(0, 0);
   guardarLocal('vista', location.hash);
 }
 let rafPend = false;

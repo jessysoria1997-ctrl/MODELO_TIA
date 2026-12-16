@@ -241,8 +241,9 @@ const TABS_DATOS = [['facturas', 'Facturas'], ['detalle', 'Detalle y notas de cr
 vista('datos', {
   titulo: 'Ingreso de datos', sub: 'Facturas, detalle, productos y costos',
   montar(el, sub) {
-    this.tab = TABS_DATOS.some(t => t[0] === sub) ? sub : 'facturas';
-    el.innerHTML = tabs('datos', TABS_DATOS, this.tab) + '<div id="dt"></div>';
+    // Productos y costos están en Cotizador; facturas y detalle, en Administrativo (el menú lleva a cada uno).
+    this.tab = TABS_DATOS.some(t => t[0] === sub) ? sub : 'productos';
+    el.innerHTML = '<div id="dt"></div>';
     this['m_' + this.tab]($('#dt'));
   },
   actualizar() { const f = this['a_' + this.tab]; if (f) f.call(this); },
@@ -715,13 +716,13 @@ ${tablaM([{ t: 'Producto', k: 'A', fx: 'Pedido!A' }, { t: 'Cantidad que pide TÍ
       },
       calculadora: () => `<div class="kpis three">${tile('Retención en la fuente de TÍA', pct(d.params.retencion, 1, ''))}${tile('Lo que se recupera de la merma', pct(d.params.recuperacion, 1, ''))}${tile('Unidades del pedido para repartir el viaje', c.B4 === '' ? 'Sin pedido' : num(c.B4) + ' gavetas')}</div>
 ${tablaM([{ t: 'Producto', k: 'A', in: 1 }, { t: 'Precio del saco ($)', k: x => r.prodsHoy.find(p => p.id === x.id).precioSaco, f: 'money', n: 1, in: 1 }, { t: 'Kg por saco', k: x => r.prodsHoy.find(p => p.id === x.id).kgSaco, f: 'dec1', n: 1, in: 1 }, { t: 'Merma por saco (kg)', k: x => (x.mermaKg && isNum(x.mermaKg.min) ? `${fmtN(x.mermaKg.min, 2)} a ${fmtN(x.mermaKg.max, 2)}` : ''), n: 1, in: 1 }, { t: 'Te paga TÍA', k: x => r.prodsHoy.find(p => p.id === x.id).precioTIA, f: 'money', n: 1, in: 1 }, { t: 'Mallas por gaveta', k: x => r.prodsHoy.find(p => p.id === x.id).unidadesGaveta, f: 'int', n: 1, in: 1 }, { t: 'Peso por malla (kg)', k: x => r.prodsHoy.find(p => p.id === x.id).pesoUnidad, f: 'dec2', n: 1, in: 1 },
-        { t: 'Costo total por unidad', k: 'G', f: 'money3', n: 1, fx: 'Calculadora!G' }, { t: 'Ganancia por unidad', k: 'H', f: 'money', n: 1, fx: 'Calculadora!H' }, { t: 'Resultado', k: 'I', h: v => badge(v), fx: 'Calculadora!I' }, { t: 'Ganancia por saco', k: 'J', f: 'money', n: 1, fx: 'Calculadora!J' }, { t: 'Unidades por saco', k: 'K', f: 'int', n: 1, fx: 'Calculadora!K' }, { t: 'Costo producto', k: 'L', f: 'money3', n: 1, fx: 'Calculadora!L' }, { t: 'Costo empaque', k: 'M', f: 'money3', n: 1, fx: 'Calculadora!M' }, { t: 'Costo viaje', k: 'N', f: 'money3', n: 1, fx: 'Calculadora!N' }, { t: 'Costo inversión', k: 'O', f: 'money3', n: 1, fx: 'Calculadora!O' }], r.calc)}<p class="nota">Precios vigentes hoy (historial en <a href="#datos-productos">Ingreso de datos → Productos</a>).${r.costos.invRecuperada ? ' La inversión ya se recuperó: su costo por unidad es $0.' : ''}</p>`,
+        { t: 'Costo total por unidad', k: 'G', f: 'money3', n: 1, fx: 'Calculadora!G' }, { t: 'Ganancia por unidad', k: 'H', f: 'money', n: 1, fx: 'Calculadora!H' }, { t: 'Resultado', k: 'I', h: v => badge(v), fx: 'Calculadora!I' }, { t: 'Ganancia por saco', k: 'J', f: 'money', n: 1, fx: 'Calculadora!J' }, { t: 'Unidades por saco', k: 'K', f: 'int', n: 1, fx: 'Calculadora!K' }, { t: 'Costo producto', k: 'L', f: 'money3', n: 1, fx: 'Calculadora!L' }, { t: 'Costo empaque', k: 'M', f: 'money3', n: 1, fx: 'Calculadora!M' }, { t: 'Costo viaje', k: 'N', f: 'money3', n: 1, fx: 'Calculadora!N' }, { t: 'Costo inversión', k: 'O', f: 'money3', n: 1, fx: 'Calculadora!O' }], r.calc)}<p class="nota">Precios vigentes hoy (historial en <a href="#datos-productos">Cotizador → Productos</a>).${r.costos.invRecuperada ? ' La inversión ya se recuperó: su costo por unidad es $0.' : ''}</p>`,
       costos: () => {
         const C = d.costos, f = [['VIAJE'], ['Transporte por viaje (ir a ver el producto y dejarlo en TÍA)', C.transporteViaje, 'money', 1], ['Mano de obra de proceso', C.manoObraProceso, 'money', 1], ['Mano de obra de control de calidad', C.manoObraCalidad, 'money', 1], ['Mano de obra total por entrega', C.manoObra, 'money', 0], ['Gavetas del pedido (sale solo de la pestaña Pedido)', c.B4, 'int', 0, 'Costos!B4'], ['Viajes al mes', C.viajesMes, 'int', 1], ['Costo de viaje por gaveta', c.B6, 'money', 0, 'Costos!B6'],
           ['MALLAS Y ETIQUETAS'], ['Rollo de malla (con IVA)', C.rolloMalla, 'money', 1], ['Mallas que salen de un rollo', C.mallasPorRollo, 'int', 1], ['Envío de rollos por transporte', C.envioRollos, 'money', 1], ['Rollos de malla que llegan en cada envío', C.rollosPorEnvio, 'int', 1], ['Rollo de etiquetas (con IVA)', C.rolloEtiquetas, 'money', 1], ['Etiquetas por rollo', C.etiquetasPorRollo, 'int', 1], ['Costo por malla con etiqueta', c.B15, 'money4', 0, 'Costos!B15'], ['Cada cuántos meses mandan los rollos de malla', C.mesesRollosMalla, 'dec1', 1], ['Rollos de etiquetas que compran cada vez', C.rollosEtiquetasCompra, 'int', 1], ['Cada cuántos meses compran etiquetas', C.mesesEtiquetas, 'dec1', 1], ['Gasto en mallas y etiquetas al mes', c.B19, 'money', 0, 'Costos!B19'],
           ['INVERSIÓN'], ...(C.inversion || []).map(x => [x.nombre, x.valor, 'money', 1]), ['Total inversión', c.B26, 'money', 0, 'Costos!B26'], ['Meses en los que quieres recuperarla', C.mesesRecuperar, 'int', 1], ['Inversión a recuperar cada mes', c.B28, 'money', 0, 'Costos!B28'], ['Inversión por gaveta', c.B29, 'money', 0, 'Costos!B29'],
           ['PRODUCTO'], ['Costo del producto (razón sobre lo facturado)', c.B32, 'pct', 0, 'Costos!B32']];
-        return `<div class="scroll"><table class="tm lista"><tbody>${f.map(([n, v, t, entrada, fx]) => (v === undefined && !t ? `<tr class="cab"><td colspan="2">${esc(n)}</td></tr>` : `<tr><td>${esc(n)}</td><td class="n${entrada ? ' in' : ''}">${esc(t === 'pct' ? pct(v, 2, '') : fmt(t, v))}</td></tr>`)).join('')}</tbody></table></div><p class="nota">Para editar estos valores ve a <a href="#datos-costos">Ingreso de datos → Costos y parámetros</a>.</p>`;
+        return `<div class="scroll"><table class="tm lista"><tbody>${f.map(([n, v, t, entrada, fx]) => (v === undefined && !t ? `<tr class="cab"><td colspan="2">${esc(n)}</td></tr>` : `<tr><td>${esc(n)}</td><td class="n${entrada ? ' in' : ''}">${esc(t === 'pct' ? pct(v, 2, '') : fmt(t, v))}</td></tr>`)).join('')}</tbody></table></div><p class="nota">Para editar estos valores ve a <a href="#datos-costos">Cotizador → Costos y parámetros</a>.</p>`;
       }
     };
     el.innerHTML = T[this.tab]();
@@ -1058,24 +1059,6 @@ ${u ? `<tr><td>Último precio facturado (${esc(fFecha(u.fecha))})</td><td class=
 const Compra = Object.assign({ unidad: 'costales', quien: '', producto: '' }, leerLocal('compra', {}));
 const listaCompras = () => App.base.compras || [];
 const cifra = (x, d) => (isNum(x) ? num(x, Number.isInteger(+x.toFixed(d)) ? 0 : d) : '');
-// Clave para observar los valores de las compras (huella, no la clave). Se puede cambiar desde Observar.
-const CLAVE_INICIAL = { sal: 's810mgenjy90e', hash: '45ed97bbb4685197ac2079b73a702da516b50a41df8a32d7547de6b967cb2b3a' };
-const claveCompras = () => ((App.base.seguridad || {}).compras || CLAVE_INICIAL);
-function sesionAbierta() { try { return sessionStorage.getItem('fintia:compras-ok') === '1'; } catch (e) { return !!App.comprasOk; } }
-function marcarAbiertas(si) { App.comprasOk = si; try { if (si) sessionStorage.setItem('fintia:compras-ok', '1'); else sessionStorage.removeItem('fintia:compras-ok'); } catch (e) { /* sin sesión */ } }
-async function huella(clave, sal) {
-  const txt = sal + '|' + clave;
-  if (window.crypto && crypto.subtle) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt)); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join(''); }
-  let h = 2166136261; for (let i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return 'f' + (h >>> 0).toString(16);
-}
-async function pedirClaveCompras(texto) {
-  if (sesionAbierta()) return true;
-  const r = await modal({ titulo: 'Clave', html: `<p>${esc(texto)}</p><label class="f">Clave<input type="password" id="pk-1" autocomplete="current-password"></label>`, botones: [{ txt: 'Cancelar', valor: null }, { txt: 'Entrar', clase: 'pri', fn: d => $('#pk-1', d).value || null }] });
-  if (!r) return false;
-  if (await huella(r, claveCompras().sal) === claveCompras().hash) { marcarAbiertas(true); return true; }
-  toast('Clave incorrecta.'); return false;
-}
 // Una compra: por costales o por kilos; el precio siempre es por costal.
 function calcCompra(c) {
   const kg = isNum(c.kgCostal) && c.kgCostal > 0 ? c.kgCostal : null, q = c.cantidad, pc = c.precioCostal;
@@ -1085,6 +1068,17 @@ function calcCompra(c) {
   else { o.costales = q; o.kilos = kg ? q * kg : null; o.total = isNum(pc) ? q * pc : null; }
   return o;
 }
+// Cuadre: lo que el comprador escribe que pagó contra cantidad × precio. Solo se muestra en Observar.
+const r2 = v => Math.round(v * 100) / 100;
+function cuadreCompra(c) {
+  const deberia = calcCompra(c).total, pago = isNum(c.totalPagado) ? c.totalPagado : null;
+  if (!isNum(deberia) || pago === null) return { deberia, pago, dif: null, cuadra: null };
+  const dif = r2(r2(pago) - r2(deberia));
+  return { deberia, pago, dif, cuadra: Math.abs(dif) < 0.005 };
+}
+const pagadoDe = c => (isNum(c.totalPagado) ? c.totalPagado : calcCompra(c).total);
+const badgeCuadre = k => (k.cuadra === null ? '<span class="muted">—</span>' : k.cuadra ? '<span class="badge ok">Cuadra</span>' : `<span class="badge no">${esc(signo(k.dif))}</span>`);
+const campoPago = (x, c) => `<label class="cp-pago"><span>Total que pagaste ($)</span><input type="number" min="0" step="any" inputmode="decimal" id="${x}tp" value="${isNum(c.totalPagado) ? c.totalPagado : ''}"></label>`;
 const kgProducto = pid => { const p = (App.res.prodsHoy || []).find(x => x.id === pid); return p && isNum(p.kgSaco) ? p.kgSaco : ''; };
 const precioProducto = pid => { const p = (App.res.prodsHoy || []).find(x => x.id === pid); return p && isNum(p.precioSaco) ? p.precioSaco : null; };
 const camposCompra = (x, c) => `
@@ -1097,11 +1091,11 @@ const camposCompra = (x, c) => `
 <label class="f">Quién compró<input type="text" id="${x}qn" maxlength="40" value="${esc(c.quien || '')}"></label>
 <label class="f">Nota<input type="text" id="${x}n" maxlength="120" placeholder="Opcional" value="${esc(c.nota || '')}"></label>`;
 function leerCompra(x, raiz) {
-  const v = id => $('#' + x + id, raiz).value, n = id => { const t = v(id); return t === '' ? null : Number(t); };
-  return { fecha: v('fe'), producto: v('p'), unidad: v('u'), cantidad: n('q'), precioCostal: n('pc'), kgCostal: n('kg'), quien: v('qn').trim(), nota: v('n').trim() };
+  const v = id => { const el = $('#' + x + id, raiz); return el ? el.value : ''; }, n = id => { const t = v(id); return t === '' ? null : Number(t); };
+  return { fecha: v('fe'), producto: v('p'), unidad: v('u'), cantidad: n('q'), precioCostal: n('pc'), kgCostal: n('kg'), totalPagado: n('tp'), quien: v('qn').trim(), nota: v('n').trim() };
 }
 const errorCompra = c => !c.fecha ? 'Pon la fecha.' : !c.producto ? 'Elige el producto.' : !(c.cantidad > 0) ? `Pon cuántos ${c.unidad === 'kilos' ? 'kilos' : 'costales'} compraste.` :
-  !(c.precioCostal > 0) ? 'Pon el precio por costal.' : (isNum(c.kgCostal) && c.kgCostal <= 0) ? 'Los kilos por costal deben ser mayores que 0.' : (c.unidad === 'kilos' && !(c.kgCostal > 0)) ? 'Pon los kilos por costal.' : '';
+  !(c.precioCostal > 0) ? 'Pon el precio por costal.' : (isNum(c.kgCostal) && c.kgCostal <= 0) ? 'Los kilos por costal deben ser mayores que 0.' : (c.unidad === 'kilos' && !(c.kgCostal > 0)) ? 'Pon los kilos por costal.' : !(c.totalPagado > 0) ? 'Pon el total que pagaste.' : '';
 function textoCompra(c) {
   const o = calcCompra(c);
   return { total: o.total, sub: [isNum(o.kilos) ? `${cifra(o.kilos, 1)} kg` : '', c.unidad === 'kilos' && isNum(o.costales) ? `${cifra(o.costales, 2)} costales` : '', isNum(o.porKilo) ? `${money(o.porKilo, 3)} por kilo` : ''].filter(Boolean).join(' · ') };
@@ -1109,7 +1103,12 @@ function textoCompra(c) {
 // Enlaza los campos de una compra: etiqueta de cantidad, kilos por costal del producto y total en vivo.
 function enlazarCompra(x, raiz, forzarKg) {
   const q = id => $('#' + x + id, raiz);
-  const total = () => { const t = textoCompra(leerCompra(x, raiz)), b = q('t'), s = q('ts'); if (b) b.textContent = isNum(t.total) ? money(t.total) : '—'; if (s) s.textContent = t.sub; };
+  const total = () => {
+    const c = leerCompra(x, raiz), t = textoCompra(c), b = q('t'), s = q('ts'), d = q('d');
+    if (b) b.textContent = isNum(t.total) ? money(t.total) : '—';
+    if (s) s.textContent = t.sub;
+    if (d) d.innerHTML = badgeCuadre(cuadreCompra(c));
+  };
   const prod = () => { const pid = q('p').value, pr = precioProducto(pid); if (forzarKg || q('kg').value === '') q('kg').value = kgProducto(pid); q('pc').placeholder = isNum(pr) ? `Sistema: ${money(pr)}` : ''; };
   q('u').addEventListener('change', () => { q('ql').textContent = q('u').value === 'kilos' ? 'Kilos' : 'Costales'; total(); });
   q('p').addEventListener('change', () => { prod(); total(); });
@@ -1125,90 +1124,115 @@ function rangoCompras(t) {
   return { d: '0000-01-01', h: '9999-12-31' };
 }
 const lunesDe = iso => { const n = Motor.dnum(iso); return n - ((new Date(n * 864e5).getUTCDay() + 6) % 7); };
+/* =================== Inicio y clave =================== */
+vista('inicio', {
+  titulo: 'Inicio',
+  montar(el) {
+    const ab = adminAbierto();
+    el.innerHTML = `<div class="home"><h2 class="home-t">¿Qué vas a hacer?</h2><div class="home-g">${GRUPOS.map(g => {
+      const ic = g.clave ? (ab ? 'abierto' : 'candado') : g.icon, k = g.clave ? `<em class="home-k">${svgI(ic)}${ab ? 'Abierto' : 'Con clave'}</em>` : '';
+      return `<a class="home-b hb-${g.id}" href="#${g.items[0][0]}"><span class="home-i">${svgI(ic)}</span><span class="home-x"><b>${esc(g.t)}</b><span class="home-d">${esc(g.d)}</span></span><span class="home-f">${k}<span class="home-a">${svgI('flecha')}</span></span></a>`;
+    }).join('')}</div></div>`;
+  }
+});
+vista('clave', {
+  titulo: 'Administrativo',
+  montar(el) {
+    el.innerHTML = `<div class="lock"><div class="lock-i">${svgI('candado')}</div><h2>Administrativo</h2><p class="lock-p">Escribe la clave para entrar.</p>
+<form class="lock-f" id="lk" autocomplete="off" novalidate><input type="password" id="lk-c" aria-label="Clave" placeholder="Clave" autocomplete="current-password"><button class="pri" type="submit">Entrar</button></form><p class="msg" id="lk-m" role="alert"></p></div>`;
+    $('#lk').onsubmit = async e => {
+      e.preventDefault();
+      const v = $('#lk-c').value;
+      if (!v) { $('#lk-m').textContent = 'Escribe la clave.'; return; }
+      if (await claveCorrecta(v)) { abrirAdmin(true); ir(); return; }
+      $('#lk-m').textContent = 'Clave incorrecta.'; $('#lk-c').select();
+    };
+    setTimeout(() => { const c = $('#lk-c'); if (c && matchMedia('(min-width: 901px)').matches) c.focus(); }, 60);
+  }
+});
+
+/* =================== Compras: lo que llenan los compradores =================== */
 vista('compras', {
-  titulo: 'Compras', sub: 'Lo que se paga por cada producto',
+  titulo: 'Registrar compra',
   montar(el) {
     const prod = App.base.productos.some(p => p.id === Compra.producto) ? Compra.producto : (App.base.productos[0] || {}).id;
     el.innerHTML = `
-<div class="card"><h3>Nueva compra</h3><div class="form" id="cp-f">${camposCompra('cp-', { producto: prod, unidad: Compra.unidad, quien: Compra.quien })}</div>
-  <div class="cp-tot"><span>Total a pagar</span><b id="cp-t">—</b><small id="cp-ts"></small></div>
-  <div class="acc"><button class="pri" id="cp-ok">Guardar compra</button></div><p class="msg" id="cp-m" role="alert"></p></div>
-<div id="cp-ob"></div>
-<div class="card mt"><div class="th-bar"><h3>Compras registradas</h3><div class="acc" id="cp-acc"></div></div><div id="cp-l"></div></div>`;
-    this.fp = ''; this.per = this.per || 'todo'; this.estL = null;
-    enlazarCompra('cp-', $('#cp-f').parentElement, true);
+<div class="card cp-card"><div class="cp-h"><i>${svgI('compras')}</i><h3>Nueva compra</h3></div>
+  <div class="form" id="cp-f">${camposCompra('cp-', { producto: prod, unidad: Compra.unidad, quien: Compra.quien })}</div>
+  ${campoPago('cp-', {})}
+  <div class="acc"><button class="pri" id="cp-ok">Guardar compra</button></div><p class="msg" id="cp-m" role="alert"></p></div>`;
+    const raiz = $('#cp-f').parentElement;
+    enlazarCompra('cp-', raiz, true);
     $('#cp-ok').onclick = () => {
       if (!puedeEditar()) return;
-      const raiz = $('#cp-f').parentElement, c = leerCompra('cp-', raiz), e = errorCompra(c);
+      const c = leerCompra('cp-', raiz), e = errorCompra(c);
       $('#cp-m').textContent = e; if (e) return;
       const id = nuevoId('cp'), doc = { ...c, creado: new Date().toISOString() };
       guardarDoc('compras/' + id, doc, 0);
       Object.assign(Compra, { unidad: c.unidad, quien: c.quien, producto: c.producto }); guardarLocal('compra', Compra);
-      ['cp-q', 'cp-pc', 'cp-n'].forEach(i => { $('#' + i).value = ''; });
+      ['cp-q', 'cp-pc', 'cp-tp', 'cp-n'].forEach(i => { $('#' + i).value = ''; });
       raiz.dispatchEvent(new Event('input'));
-      toast(`Compra guardada: ${money(calcCompra(c).total)}.`, { txt: 'Deshacer', fn: () => guardarDoc('compras/' + id, null, 0) });
+      toast(`Compra guardada: ${money(c.totalPagado)}.`, { txt: 'Deshacer', fn: () => guardarDoc('compras/' + id, null, 0) });
     };
+  }
+});
+
+/* =================== Compras registradas (Administrativo) =================== */
+vista('registradas', {
+  titulo: 'Compras registradas',
+  montar(el) {
+    this.per = this.per || 'todo'; this.fp = this.fp || '';
+    el.innerHTML = `
+<div class="rg-bar"><label>Periodo<select id="cp-per">${PERIODOS_C.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select></label></div>
+<div id="rg-cuadre"></div>
+<div id="rg-gr">
+<section class="hero mt">
+  <div class="fld"><p class="eye">Total pagado</p><p class="big" id="rg-big"></p><p class="lead" id="rg-lead"></p><div class="mini" id="rg-mini"></div></div>
+  <div class="hchart"><h3>Gasto por semana</h3><div class="ch"><canvas id="cp-g1" role="img" aria-label="Gasto en compras por semana"></canvas></div><div id="cp-g1t"></div></div>
+</section>
+<div class="g2 mt"><div class="card"><h3>Gasto por producto</h3><div class="ch s"><canvas id="cp-g2" role="img" aria-label="Gasto en compras por producto"></canvas></div><div id="cp-g2t"></div></div>
+<div class="card"><h3>Precio pagado por costal</h3><div class="ch s"><canvas id="cp-g3" role="img" aria-label="Precio pagado por costal, semana a semana"></canvas></div><div id="cp-g3t"></div></div></div>
+</div>
+<div class="card mt" id="rg-lista"><div class="th-bar"><h3>Detalle de compras</h3><div class="acc"><select id="cp-fp" aria-label="Filtrar compras"><option value="">Todas las compras</option><option value="!">Solo las que no cuadran</option><optgroup label="Por producto">${App.base.productos.map(p => `<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join('')}</optgroup></select></div></div><div id="cp-l"></div></div>`;
+    $('#cp-per').value = this.per; $('#cp-fp').value = this.fp;
     el.addEventListener('change', e => {
-      if (e.target.id === 'cp-fp') { this.fp = e.target.value; this.a_registro(); }
-      else if (e.target.id === 'cp-per') { this.per = e.target.value; this.a_registro(); }
+      if (e.target.id === 'cp-fp') { this.fp = e.target.value; this.tabla(); }
+      else if (e.target.id === 'cp-per') { this.per = e.target.value; this.actualizar(); }
     });
-    el.addEventListener('click', async e => {
-      if (e.target.closest('#cp-obs')) { await pedirClaveCompras('Escribe la clave para observar los valores de las compras.'); this.a_registro(); return; }
-      if (e.target.closest('#cp-cerrar')) { marcarAbiertas(false); this.a_registro(); return; }
-      if (e.target.closest('#cp-clave')) { this.cambiarClave(); return; }
+    el.addEventListener('click', e => {
+      if (e.target.closest('#rg-ver')) { this.fp = '!'; $('#cp-fp').value = '!'; this.tabla(); $('#rg-lista').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       const be = e.target.closest('[data-cpe]'); if (be) { this.editar(be.dataset.cpe); return; }
       const bb = e.target.closest('[data-cpb]'); if (bb) this.borrar(bb.dataset.cpb);
     });
   },
-  actualizar() { this.a_registro(); },
-  a_registro() {
-    if (!$('#cp-l')) return;
-    const ver = sesionAbierta();
-    if (this.estL !== ver) {
-      this.estL = ver;
-      $('#cp-acc').innerHTML = ver ? `<select id="cp-fp" aria-label="Filtrar por producto"><option value="">Todos los productos</option>${App.base.productos.map(p => `<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join('')}</select>`
-        : '<button class="pri sm" id="cp-obs">Observar</button>';
-      $('#cp-ob').innerHTML = !ver ? '' : `
-<div class="card mt"><div class="th-bar"><h3>Cómo van las compras</h3><div class="acc"><select id="cp-per" aria-label="Periodo">${PERIODOS_C.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join('')}</select><button class="sm" id="cp-clave">Cambiar clave</button><button class="sm" id="cp-cerrar">Cerrar</button></div></div>
-  <div class="kpis four" id="cp-k"></div><p class="muted" id="cp-nada" hidden>No hay compras en este periodo.</p></div>
-<div id="cp-gr">
-<div class="g2 mt"><div class="card"><h3>Gasto por semana</h3><div class="ch s"><canvas id="cp-g1" role="img" aria-label="Gasto en compras por semana"></canvas></div><div id="cp-g1t"></div></div>
-<div class="card"><h3>Gasto por producto</h3><div class="ch s"><canvas id="cp-g2" role="img" aria-label="Gasto en compras por producto"></canvas></div><div id="cp-g2t"></div></div></div>
-<div class="card mt"><h3>Precio pagado por costal</h3><div class="ch s"><canvas id="cp-g3" role="img" aria-label="Precio pagado por costal, semana a semana"></canvas></div><div id="cp-g3t"></div></div>
-</div>`;
-      if (ver) { $('#cp-fp').value = this.fp || ''; $('#cp-per').value = this.per; }
-    }
-    if (!ver) {
-      $('#cp-l').innerHTML = tablaM([{ t: 'Fecha', k: 'fecha', f: 'fecha' }, { t: 'Producto', k: c => nombreProd(c.producto) }, { t: 'Quién', k: 'quien' }], listaCompras().slice(0, 300), { alta: true });
-      return;
-    }
-    const R = rangoCompras(this.per), enPer = c => !!c.fecha && c.fecha >= R.d && c.fecha <= R.h;
-    const cs = listaCompras().filter(enPer);
-    this.graficos(cs);
-    const fp = this.fp || '', filas = cs.filter(c => !fp || c.producto === fp);
-    const acc = (v, c) => `<span class="acc-row"><button class="sm" data-cpe="${esc(c.id)}">Corregir</button><button class="sm dan" data-cpb="${esc(c.id)}">Borrar</button></span>`;
-    $('#cp-l').innerHTML = tablaM([
-      { t: 'Fecha', k: 'fecha', f: 'fecha' }, { t: 'Producto', k: c => nombreProd(c.producto) },
-      { t: 'Cantidad', k: c => `${cifra(c.cantidad, 2)} ${c.unidad === 'kilos' ? 'kg' : (c.cantidad === 1 ? 'costal' : 'costales')}`, n: 1 },
-      { t: 'Precio por costal', k: 'precioCostal', f: 'money', n: 1 }, { t: 'Kilos', k: c => cifra(calcCompra(c).kilos, 1), n: 1 },
-      { t: 'Total', k: c => calcCompra(c).total, f: 'money', n: 1 }, { t: 'Quién', k: 'quien' }, { t: 'Nota', k: 'nota' }, { t: '', k: () => '', h: acc }
-    ], filas.slice(0, 300), { alta: true });
+  enPeriodo() { const R = rangoCompras(this.per); return listaCompras().filter(c => !!c.fecha && c.fecha >= R.d && c.fecha <= R.h); },
+  actualizar() { if (!$('#rg-cuadre')) return; const cs = this.enPeriodo(); this.resumen(cs); this.graficos(cs); this.tabla(cs); },
+  resumen(cs) {
+    const malas = cs.map(cuadreCompra).filter(k => k.cuadra === false), dif = r2(malas.reduce((t, k) => t + k.dif, 0));
+    $('#rg-cuadre').innerHTML = !cs.length ? `<div class="cuadre-b"><i>${svgI('registradas')}</i><div><b>No hay compras en este periodo</b></div></div>`
+      : malas.length ? `<div class="cuadre-b mal"><i>${svgI('alerta')}</i><div><b>${malas.length === 1 ? '1 compra no cuadra' : malas.length + ' compras no cuadran'}</b><span>Diferencia ${esc(signo(dif))}</span></div><button class="sm" id="rg-ver">Ver cuáles</button></div>`
+      : `<div class="cuadre-b ok"><i>${svgI('ok')}</i><div><b>Todo cuadra</b><span>${cs.length === 1 ? '1 compra' : cs.length + ' compras'}</span></div></div>`;
+    $('#rg-gr').hidden = !cs.length;
+    if (!cs.length) return;
+    const o = cs.map(c => calcCompra(c));
+    const pagado = cs.reduce((t, c) => t + N0(pagadoDe(c)), 0), deberia = o.reduce((t, x) => t + N0(x.total), 0);
+    const costales = o.reduce((t, x) => t + N0(x.costales), 0), kilos = o.reduce((t, x) => t + N0(x.kilos), 0);
+    $('#rg-big').textContent = money(pagado);
+    $('#rg-lead').textContent = `Debería ser ${money(deberia)}`;
+    $('#rg-mini').innerHTML = [['Compras', String(cs.length)], ['Costales', cifra(costales, 2) || '0'], ['Kilos', cifra(kilos, 1) || '0']].map(([a, b]) => `<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join('');
   },
   graficos(cs) {
-    const o = cs.map(c => ({ c, x: calcCompra(c) }));
-    const total = o.reduce((t, y) => t + N0(y.x.total), 0), costales = o.reduce((t, y) => t + N0(y.x.costales), 0), kilos = o.reduce((t, y) => t + N0(y.x.kilos), 0);
-    $('#cp-k').innerHTML = tile('Total gastado', money(total)) + tile('Compras', String(cs.length)) + tile('Costales', cifra(costales, 2) || '0') + tile('Kilos', cifra(kilos, 1) || '0');
-    $('#cp-nada').hidden = cs.length > 0; $('#cp-gr').hidden = cs.length === 0;
     if (!cs.length) return;
+    const o = cs.map(c => ({ c, x: calcCompra(c) }));
     // semanas (lunes) entre la primera y la última compra del periodo
     const ws = o.map(y => lunesDe(y.c.fecha)), w0 = Math.min(...ws), w1 = Math.max(...ws), semanas = [];
     for (let w = w0; w <= w1; w += 7) semanas.push(w);
     const etq = semanas.map(w => fDia(Motor.diso(w)));
-    const gastoSem = semanas.map(w => o.filter((y, i) => ws[i] === w).reduce((t, y) => t + N0(y.x.total), 0));
+    const gastoSem = semanas.map(w => o.filter((y, i) => ws[i] === w).reduce((t, y) => t + N0(pagadoDe(y.c)), 0));
     grafico('cp-g1', P => ({ type: 'bar', data: { labels: etq, datasets: [barra('Gasto', gastoSem, P.s[0])] }, options: opc(P, { leyenda: false }) }));
     $('#cp-g1t').innerHTML = tablaDatos(etq.map(e => 'Semana del ' + e), [{ n: 'Gasto', d: gastoSem }]);
     const orden = App.base.productos.map(p => p.id), color = (P, pid) => P.s[Math.max(0, orden.indexOf(pid)) % P.s.length];
-    const porProd = orden.map(pid => ({ pid, n: nombreProd(pid), t: o.filter(y => y.c.producto === pid).reduce((t, y) => t + N0(y.x.total), 0) })).filter(x => x.t > 0).sort((a, b) => b.t - a.t);
+    const porProd = orden.map(pid => ({ pid, n: nombreProd(pid), t: o.filter(y => y.c.producto === pid).reduce((t, y) => t + N0(pagadoDe(y.c)), 0) })).filter(x => x.t > 0).sort((a, b) => b.t - a.t);
     grafico('cp-g2', P => ({ type: 'bar', data: { labels: porProd.map(x => x.n), datasets: [barra('Gasto', porProd.map(x => x.t), porProd.map(x => color(P, x.pid)))] }, options: opc(P, { horizontal: true, leyenda: false }) }));
     $('#cp-g2t').innerHTML = tablaDatos(porProd.map(x => x.n), [{ n: 'Gasto', d: porProd.map(x => x.t) }]);
     // precio promedio por costal de cada producto, semana a semana
@@ -1216,10 +1240,23 @@ vista('compras', {
     grafico('cp-g3', P => ({ type: 'line', data: { labels: etq, datasets: series.map(s => linea(s.n, s.d, color(P, s.pid), { pointRadius: 3, spanGaps: true })) }, options: opc(P, { leyenda: series.length > 1 }) }));
     $('#cp-g3t').innerHTML = tablaDatos(etq.map(e => 'Semana del ' + e), series.map(s => ({ n: s.n, d: s.d })));
   },
+  tabla(cs) {
+    cs = cs || this.enPeriodo();
+    const fp = this.fp || '', filas = cs.filter(c => (fp === '!' ? cuadreCompra(c).cuadra === false : (!fp || c.producto === fp)));
+    const acc = (v, c) => `<span class="acc-row"><button class="sm" data-cpe="${esc(c.id)}">Corregir</button><button class="sm dan" data-cpb="${esc(c.id)}">Borrar</button></span>`;
+    $('#cp-l').innerHTML = tablaM([
+      { t: 'Fecha', k: 'fecha', f: 'fecha' }, { t: 'Producto', k: c => nombreProd(c.producto) },
+      { t: 'Cantidad', k: c => `${cifra(c.cantidad, 2)} ${c.unidad === 'kilos' ? 'kg' : (c.cantidad === 1 ? 'costal' : 'costales')}`, n: 1 },
+      { t: 'Precio por costal', k: 'precioCostal', f: 'money', n: 1 }, { t: 'Kilos', k: c => cifra(calcCompra(c).kilos, 1), n: 1 },
+      { t: 'Pagó', k: 'totalPagado', h: v => (isNum(v) ? esc(money(v)) : '<span class="muted">—</span>'), n: 1 },
+      { t: 'Debería ser', k: c => calcCompra(c).total, f: 'money', n: 1 },
+      { t: 'Diferencia', k: c => cuadreCompra(c), h: badgeCuadre, n: 1 },
+      { t: 'Quién', k: 'quien' }, { t: 'Nota', k: 'nota' }, { t: '', k: () => '', h: acc }
+    ], filas.slice(0, 300).map(c => (cuadreCompra(c).cuadra === false ? { ...c, _c: 'nocuadra' } : c)), { alta: true });
+  },
   async editar(id) {
     const c = listaCompras().find(x => x.id === id); if (!c || !puedeEditar()) return;
-    if (!await pedirClaveCompras('Para corregir una compra hace falta la clave.')) return;
-    const pr = modal({ titulo: 'Corregir compra', ancho: '760px', html: `<div class="form">${camposCompra('ce-', c)}</div><div class="cp-tot"><span>Total a pagar</span><b id="ce-t">—</b><small id="ce-ts"></small></div><p class="msg" id="ce-m" role="alert"></p>`,
+    const pr = modal({ titulo: 'Corregir compra', ancho: '760px', html: `<div class="form">${camposCompra('ce-', c)}</div>${campoPago('ce-', c)}<div class="cp-tot"><span>Debería ser</span><b id="ce-t">—</b><small id="ce-ts"></small><span id="ce-d"></span></div><p class="msg" id="ce-m" role="alert"></p>`,
       botones: [{ txt: 'Cancelar', valor: null }, { txt: 'Guardar', clase: 'pri', fn: d => { const x = leerCompra('ce-', d), e = errorCompra(x); if (e) { $('#ce-m', d).textContent = e; return MANTENER; } return x; } }] });
     enlazarCompra('ce-', $('.dlg .dlg-c'), false);
     const r = await pr; if (!r) return;
@@ -1227,19 +1264,8 @@ vista('compras', {
   },
   async borrar(id) {
     const c = listaCompras().find(x => x.id === id); if (!c || !puedeEditar()) return;
-    if (!await pedirClaveCompras('Para borrar una compra hace falta la clave.')) return;
-    if (!await confirmar('Borrar compra', `${nombreProd(c.producto)} del ${fFecha(c.fecha)} por ${money(calcCompra(c).total)}.`, 'Borrar', true)) return;
+    if (!await confirmar('Borrar compra', `${nombreProd(c.producto)} del ${fFecha(c.fecha)} por ${money(pagadoDe(c))}.`, 'Borrar', true)) return;
     guardarDoc('compras/' + id, null, 0); toast('Compra borrada.', { txt: 'Deshacer', fn: () => guardarDoc('compras/' + id, sinId(c), 0) });
-  },
-  async cambiarClave() {
-    if (!puedeEditar()) return;
-    const r = await modal({ titulo: 'Cambiar clave', html: `<div class="form2"><label class="f">Clave actual<input type="password" id="cc-0" autocomplete="current-password"></label><label class="f">Clave nueva<input type="password" id="cc-1" autocomplete="new-password"></label><label class="f">Repite la clave nueva<input type="password" id="cc-2" autocomplete="new-password"></label></div><p class="msg" id="cc-m" role="alert"></p>`,
-      botones: [{ txt: 'Cancelar', valor: null }, { txt: 'Cambiar', clase: 'pri', fn: d => { const v = $('#cc-0', d).value, a = $('#cc-1', d).value, b = $('#cc-2', d).value; if (a.length < 4) { $('#cc-m', d).textContent = 'Usa al menos 4 caracteres.'; return MANTENER; } if (a !== b) { $('#cc-m', d).textContent = 'Las dos claves nuevas no son iguales.'; return MANTENER; } return { v, a }; } }] });
-    if (!r) return;
-    if (await huella(r.v, claveCompras().sal) !== claveCompras().hash) { toast('La clave actual no es correcta.'); return; }
-    const sal = nuevoId('s'), hash = await huella(r.a, sal), cfg = clon(configActual());
-    cfg.seguridad = { ...(cfg.seguridad || {}), compras: { sal, hash } };
-    guardarConfig(cfg, 0); toast('Clave cambiada.');
   }
 });
 

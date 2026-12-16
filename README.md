@@ -1,6 +1,10 @@
 # Finanzas TÍA
 
-Sistema para ver cuánto se gana con los pedidos a TÍA: panel, pedido, cotizador, ingreso de datos, compras, modelo financiero, simulador y proyecciones.
+Sistema para ver cuánto se gana con los pedidos a TÍA. Tiene tres botones:
+
+- **Compras**: registrar lo que se compra.
+- **Cotizador**: precio a ofertar, productos y costos.
+- **Administrativo** (con clave): panel, pedido, compras registradas, facturas, detalle y notas de crédito, modelo financiero, simulador y proyecciones.
 
 ## Publicarlo en GitHub Pages
 
@@ -16,4 +20,4 @@ Por eso, aquí las compras que registra otra persona no se ven en tu equipo.
 
 ## Importante
 
-Una página de GitHub Pages es pública: quien tenga el enlace puede ver los datos de `datos.js` (facturas y precios).
+Una página de GitHub Pages es pública: quien tenga el enlace puede ver los datos de `datos.js` (facturas y precios). La clave de Administrativo solo oculta esas pantallas dentro del sistema; no protege los archivos.
